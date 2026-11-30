@@ -12,117 +12,160 @@
 
 #include "push_swap.h"
 
-/**
- * @brief Calculates the optimal chunk size based on the total element count.
- *
- * Splits the total size into a fixed number of chunks (5 chunks for up to
- * 100 elements, otherwise 11 chunks) and returns the rounded-up size of a
- * single chunk.
- *
- * @param size The total number of elements to process.
- * @return int The calculated number of elements per chunk.
- */
-static int	ft_chunk_count(size_t size)
-{
-	int	chunk_count;
-	int	chunk_size;
+/*
+** [PROBLEM - ALT]:
+** ft_chunk_count teilte 500 Zahlen in 11 feste Chunks (~46 Zahlen pro Chunk).
+** Dadurch musste push_chunks_to_b 11-mal komplett durch Stack A rotieren
+** und spaeter mussten innerhalb jedes 46er-Blocks viele Rotationen zum
+** Suchen des Maximums gemacht werden (insgesamt > 10.000 Operationen).
+**
+** [ANPASSUNG - NEU]:
+** Statt fester Chunk-Groessen nutzen wir eine Fensterbreite (Range) fuer das
+** Sliding-Window-Verfahren (15 bei <= 100 Zahlen, 30 bei 500 Zahlen).
+*/
 
+/**
+ * @brief Determines the sliding window range based on the total element count.
+ *
+ * Returns a smaller window size (15) for stacks of up to 100 elements and a
+ * wider range (30) for larger inputs like 500 elements to minimize rotations.
+ *
+ * @param size The total number of elements to sort.
+ * @return int The window range used when pushing elements to stack B.
+ */
+static int	get_range(size_t size)
+{
 	if (size <= 100)
-		chunk_count = 5;
-	else
-		chunk_count = 11;
-	chunk_size = (size + chunk_count - 1) / chunk_count;
-	return (chunk_size);
+		return (15);
+	return (30);
 }
 
+/*
+** [PROBLEM - ALT]:
+** 1. KRITISCHER BUG: In 'while (size-- > 0)' wurde 'size' heruntergezaehlt
+**    und in der inneren Schleife ('++j < size + 1') als Grenze genutzt.
+**    Dadurch wurde das 1. Element mit allen 500 verglichen, das 250. nur noch
+**    mit 250 und das letzte nur noch mit 1 Element! Fast die gesamte untere
+**    Haelfte von Stack A bekam dadurch rank = 0 oder 1 und landete unsortiert
+**    im selben Chunk.
+** 2. 'rank / max_chunc' hat den exakten Rang verworfen. Fuer das Sliding
+**    Window brauchen wir aber den genauen Rang (0 bis size - 1) in 'helper'.
+**
+** [ANPASSUNG - NEU]:
+** Parameter 'max_chunc' entfernt, eigene Laufvariable 'i' eingefuehrt (damit
+** 'size' unveraendert bleibt) und den exakten Rang direkt in 'helper' abgelegt.
+*/
+
 /**
- * @brief Assigns a chunk index to each node based on its relative value rank.
+ * @brief Assigns each node its exact sorted rank index in node->helper.
  *
- * Iterates through the stack to determine each element's sorted rank by
- * counting smaller values, then divides the rank by max_chunc and stores the
- * resulting chunk group in node->helper.
+ * Compares every element against all other elements in the stack by counting
+ * how many values are smaller, storing the resulting 0-based rank in helper.
  *
- * @param stack Pointer to the top node of the stack.
+ * @param stack Pointer to the top node of stack A.
  * @param size Total number of elements in the stack.
- * @param max_chunc Size of a single chunk used to group ranks.
  */
-static void	normalize_stack(t_node *stack, int size, size_t max_chunc)
+static void	normalize_stack(t_node *stack, int size)
 {
 	t_node	*current;
 	t_node	*other;
 	int		rank;
-	int		j;
+	int		i;
 
-	if (!stack || size <= 0 || max_chunc == 0)
-		return ;
 	current = stack;
-	while (size-- > 0)
+	i = 0;
+	while (current && i < size)
 	{
 		rank = 0;
 		other = stack;
-		j = -1;
-		while (other && ++j < size + 1)
+		while (other)
 		{
 			if (other->value < current->value)
 				rank++;
 			other = other->bottom;
 		}
-		current->helper = rank / max_chunc;
+		current->helper = rank;
 		current = current->bottom;
+		i++;
 	}
 }
+
+/*
+** [PROBLEM - ALT]:
+** 1. push_chunks_to_b schob die Chunks absteigend (d bis 0) nach B. Dadurch
+**    lagen die groessten Zahlen ganz UNTEN in B und die kleinsten OBEN.
+**    find_max_pos_b musste sich jedes Mal erst durch die kleinen Chunks
+**    hindurchrotieren.
+** 2. Es wurde d-mal komplett durch Stack A rotiert.
+**
+** [ANPASSUNG - NEU]:
+** Sliding-Window (Sanduhr-Prinzip) in einem einzigen Durchlauf ueber Stack A:
+** - Werte <= i werden nach B geschoben und nach unten rotiert (pb + rb).
+** - Werte <= i + range bleiben oben in B liegen (pb).
+** Ergebnis: Die groessten Zahlen liegen in B bereits ganz oben und ganz unten
+** (direkt griffbereit fuer find_max_pos_b), die kleinsten in der Mitte.
+*/
 
 /**
- * @brief Pushes elements from stack A to stack B in descending chunk order.
+ * @brief Pushes all elements from stack A to stack B using a sliding window.
  *
- * Iterates through stack A for each chunk index from d down to 0. Elements
- * matching the current chunk index are pushed to stack B (pb), while others
- * are rotated to the bottom of stack A (ra).
+ * Builds an hourglass distribution on stack B in a single pass: elements
+ * with rank <= i are pushed and rotated to the bottom (pb + rb), elements
+ * within i + range stay at the top (pb), and larger elements are rotated (ra).
  *
  * @param mode Pointer to the main program structure holding both stacks.
- * @param d The highest chunk index to start pushing from.
+ * @param range The sliding window width controlling push thresholds.
  */
-static void	push_chunks_to_b(t_mode *mode, int d)
+static void	push_window_to_b(t_mode *mode, int range)
 {
 	int	i;
-	int	cur_size;
 
-	while (d >= 0)
+	i = 0;
+	while (mode->head_a != NULL)
 	{
-		i = 0;
-		cur_size = mode->size_a;
-		while (i < cur_size)
+		if (mode->head_a->helper <= i)
 		{
-			if (mode->head_a != NULL && mode->head_a->helper == d)
-				pb(mode);
-			else
-				ra(mode);
+			pb(mode);
+			rb(mode);
 			i++;
 		}
-		d--;
+		else if (mode->head_a->helper <= i + range)
+		{
+			pb(mode);
+			i++;
+		}
+		else
+			ra(mode);
 	}
 }
 
+/*
+** [ANPASSUNG - NEU]:
+** Variablen 'chunk' und 'd' entfernt, da normalize_stack jetzt den exakten
+** Rang setzt und push_window_to_b alle Elemente in einem Rutsch nach B schiebt.
+** Die Ruecksortier-Schleife unten (find_max_pos_b + pa) bleibt unveraendert.
+*/
+
+/**
+ * @brief Sorts stack A in ascending order using the medium (range) strategy.
+ *
+ * Normalizes stack A into rank indices, distributes elements onto stack B
+ * via a sliding window, and repeatedly pushes the maximum element back to A.
+ *
+ * @param mode Pointer to the main program structure holding both stacks.
+ */
 void	sort_medium(t_mode *mode)
 {
-	int	chunk;
 	int	size;
-	int	d;
 
 	size = mode->size_a;
 	if (size <= 1)
 		return ;
-	chunk = ft_chunk_count(size);
-	normalize_stack(mode->head_a, size, chunk);
-	d = ((size + chunk - 1) / chunk) - 1;
-	print_stack(mode);
-	push_chunks_to_b(mode, d);
-	print_stack(mode);
+	normalize_stack(mode->head_a, size);
+	push_window_to_b(mode, get_range(size));
 	while (mode->head_b != NULL)
 	{
 		rotate_b_to_pos(mode, find_max_pos_b(mode));
 		pa(mode);
-		print_stack(mode);
 	}
 }
-
