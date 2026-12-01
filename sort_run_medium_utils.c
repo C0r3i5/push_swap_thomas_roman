@@ -6,12 +6,11 @@
 /*   By: rulrich <rulrich@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 09:40:36 by rulrich           #+#    #+#             */
-/*   Updated: 2026/12/01 09:45:55 by rulrich          ###   ########.fr       */
+/*   Updated: 2026/12/01 09:47:41 by rulrich          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "push_swap.h"
-#include "sort_run_medium_utils.h"
 
 /**
  * @brief Pushes all elements from stack A to stack B using a sliding window.
