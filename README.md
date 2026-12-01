@@ -1,6 +1,43 @@
 *This project has been created as part of the 42 curriculum by twalter, rulrich.*
 
-# Description
+# 🔀 Push_Swap by twalter & rulrich
+
+## Description
+
+`push_swap` is a sorting project from the 42 curriculum. Its goal is to sort a list of unique integers in ascending order on **stack A**, using an auxiliary **stack B** and a restricted set of stack operations (`sa`, `sb`, `ss`, `pa`, `pb`, `ra`, `rb`, `rr`, `rra`, `rrb`, `rrr`). The program aims to sort the input using as few operations as possible.
+
+
+### Key Features
+
+| Strategy | Algorithm | Description |
+|---|---|---|
+| **Simple** | Selection-sort adaptation | Started as a bubble-sort adaptation and was later optimized into a minimum-extraction strategy, reducing unnecessary stack operations. |
+| **Medium** | Rank-based chunk sorting | Normalizes values to ranks, distributes them to stack B using a sliding window, then repeatedly brings the maximum value to the top before pushing it back to stack A. |
+| **Complex** | Radix-sort adaptation ([LSD/MSD]) | Sorts rank-normalized values by processing their digits or bits, using stack operations to partition and reorder the elements. |
+| **Adaptive** *(default)* | Disorder-based strategy selection | Measures the initial disorder of stack A and selects a sorting strategy accordingly. |
+
+
+## Algorithm and Data Structure
+.......
+
+## Instructions
+
+### Compilation
+....
+
+### Usage
+....
+
+### Makefile Rules
+.....
+
+## Resources
+
+### Classic References
+.....
+
+### Use of AI
+......
 
 `push_swap` is a sorting algorithm project from the 42 curriculum. The goal is to sort a list of unique integers in ascending order on **stack A**, using an auxiliary **stack B** and a restricted set of stack operations (`sa`, `sb`, `ss`, `pa`, `pb`, `ra`, `rb`, `rr`, `rra`, `rrb`, `rrr`), while minimizing the total number of moves.
 
@@ -11,6 +48,8 @@ This implementation supports four sorting strategies:
 - **Adaptive** *(default)*: automatically chooses between Simple, Medium, and Complex based on the initial disorder of stack A.
 
 An optional `--bench` flag outputs the computed disorder, selected strategy, complexity class, total operations, and per-operation counts to `stderr`.
+
+
 
 ```mermaid
 flowchart TD
@@ -202,10 +241,10 @@ When `--adaptive` (or no strategy flag) is used, the program computes the initia
 
 To compile the program use the provided makefile and the command
 
-	make 
+	make
 
 This command compiles the program and creates the push_swap binary.
-Same as 
+Same as
 
 	make all
 
