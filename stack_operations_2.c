@@ -6,7 +6,7 @@
 /*   By: twalter <twalter@student.42heilbronn.de>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/20 15:49:16 by twalter           #+#    #+#             */
-/*   Updated: 2026/11/26 13:07:32 by twalter          ###   ########.fr       */
+/*   Updated: 2026/12/01 12:43:08 by twalter          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,6 @@ static void	rotate_stack(t_node **head, size_t *size)
 	if (*size < 2)
 		return ;
 	*head = (*head)->bottom;
-	heal_node_list(head, size);
 }
 
 /// @brief (rotate a): Shift up all elements of stack a by one.

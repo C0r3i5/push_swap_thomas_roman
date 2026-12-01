@@ -6,7 +6,7 @@
 /*   By: twalter <twalter@student.42heilbronn.de>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/20 15:20:39 by twalter           #+#    #+#             */
-/*   Updated: 2026/11/26 13:06:09 by twalter          ###   ########.fr       */
+/*   Updated: 2026/12/01 12:43:06 by twalter          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,8 +33,6 @@ static void	swap(t_node **head, size_t *size)
 		first_node->top = second_node;
 		second_node->bottom = first_node;
 	}
-	second_node->position = 0;
-	first_node->position = 1;
 	*head = second_node;
 }
 

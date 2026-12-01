@@ -15,7 +15,7 @@
 | `push_swap.c` | **twalter** | Program entry point, error handling, and memory cleanup. |
 | `push_swap.h` | **Both** | Data structures (`t_node`, `t_mode`, `t_algo`) and function prototypes. |
 | `arguments.c` | **twalter** | CLI flag and integer argument parsing. |
-| `node_functions.c` | **twalter** | Node creation, duplicate check, disorder calculation, and list healing. |
+| `node_functions.c` | **twalter** | Node creation, duplicate check and disorder calculation. |
 | `stack_operations_1.c` – `stack_operations_4.c` | **twalter** | Core stack operations (`sa`, `sb`, `ss`, `ra`, `rb`, `rr`, `rra`, `rrb`, `rrr`, `pa`, `pb`). |
 | `stack_operations_utils.c` | **Both** | Helper utilities for stack manipulation and pointer updates. |
 | `sort_selector.c` | **twalter** | Adaptive strategy resolution and sort dispatching. |
@@ -211,7 +211,6 @@ classDiagram
 | `new_node` | Allocates a standalone self-referencing node (`top = node`, `bottom = node`, `position = 0`). |
 | `find_dub` | Traverses the circular ring to detect duplicate values before insertion. |
 | `append_unique` | Validates uniqueness via `find_dub` ($O(n)$), links a new node at the tail (`head_a->top`) in $O(1)$, assigns its `position`, and increments `size_a`. |
-| `heal_node_list` | Re-indexes all `position` fields (`0` to `size - 1`) and synchronizes the stack `size` counter after structural stack modifications. |
 | `compute_disorder` | Calculates a normalized disorder metric in $[0.0, 1.0]$ by comparing all element pairs ($\frac{\text{inversions}}{\text{total\_pairs}}$) to guide algorithm selection. |
 
 <br>
@@ -379,7 +378,7 @@ Specifically, AI assisted with:
 | `push_swap.c` | Program entry point, error handling, and memory cleanup. |
 | `push_swap.h` | Data structures (`t_node`, `t_mode`, `t_algo`) and function prototypes. |
 | `arguments.c` | CLI flag and integer argument parsing. |
-| `node_functions.c` | Node creation, duplicate check, disorder calculation, and list healing. |
+| `node_functions.c` | Node creation, duplicate check, and disorder calculation. |
 | `stack_operations_1.c` – `stack_operations_4.c` | Core stack operations (`sa`, `sb`, `ss`, `ra`, `rb`, `rr`, `rra`, `rrb`, `rrr`, `pa`, `pb`). |
 | `stack_operations_utils.c` | Helper utilities for stack manipulation and pointer updates. |
 | `sort_selector.c` | Adaptive strategy resolution and sort dispatching. |
