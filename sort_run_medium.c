@@ -6,7 +6,7 @@
 /*   By: rulrich <rulrich@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/20 22:52:23 by twalter           #+#    #+#             */
-/*   Updated: 2026/12/01 08:41:28 by rulrich          ###   ########.fr       */
+/*   Updated: 2026/12/01 09:06:43 by rulrich          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,6 +50,71 @@ static int	get_range(size_t size)
 	return ((size * 6) / 100 + 4);
 }
 
+
+/* GEÄNDERT: Neue Hilfsfunktion für qsort. Vorher gab es keine Sortierung. */
+/**
+ * @brief Comparison function for qsort on int arrays.
+ */
+static int	cmp_int(const void *a, const void *b)
+{
+	int	x;
+	int	y;
+
+	x = *(const int *)a;
+	y = *(const int *)b;
+	return ((x > y) - (x < y));
+}
+
+
+/* GEÄNDERT: Ausgelagert aus normalize_stack, damit die Funktion unter 25 Zeilen bleibt. */
+/**
+ * @brief Copies the values of stack A into an array.
+ * @param stack Pointer to the top node of stack A.
+ * @param vals Array with room for at least size values.
+ * @param size Number of values to copy.
+ */
+static void	fill_values(t_node *stack, int *vals, int size)
+{
+	t_node	*cur;
+	int		i;
+
+	cur = stack;
+	i = 0;
+	while (i < size && cur)
+	{
+		vals[i] = cur->value;
+		cur = cur->bottom;
+		i++;
+	}
+}
+
+/* GEÄNDERT: Neue Hilfsfunktion, die den Rang eines Werts per Binärsuche bestimmt. */
+/**
+ * @brief Returns the 0-based rank of a value in a sorted array.
+ * @param vals Sorted array of values.
+ * @param size Number of values in the array.
+ * @param value The value whose rank is searched.
+ * @return int The rank of the value.
+ */
+static int	rank_of(int *vals, int size, int value)
+{
+	int	lo;
+	int	hi;
+	int	mid;
+
+	lo = 0;
+	hi = size - 1;
+	while (lo < hi)
+	{
+		mid = lo + (hi - lo) / 2;
+		if (vals[mid] < value)
+			lo = mid + 1;
+		else
+			hi = mid;
+	}
+	return (lo);
+}
+
 /*
 ** [PROBLEM - ALT]:
 ** 1. KRITISCHER BUG: In 'while (size-- > 0)' wurde 'size' heruntergezaehlt
@@ -75,29 +140,54 @@ static int	get_range(size_t size)
  * @param stack Pointer to the top node of stack A.
  * @param size Total number of elements in the stack.
  */
+/*
+** GEÄNDERT: Deine Version zählte für jeden Knoten alle kleineren Werte mit
+** einer doppelten Schleife (O(n²)). Jetzt werden die Werte einmal kopiert,
+** sortiert, und für jeden Knoten wird der Rang per Binärsuche bestimmt.
+** Bei eindeutigen Werten ergibt das dieselben Ränge wie vorher.
+** Die Ergebnisse landen weiterhin in node->helper.
+** Der Parameter max_chunc war schon in der letzten Version entfernt.
+*/
+/**
+ * @brief Assigns each node its exact 0-based rank in node->helper.
+ * @param stack Pointer to the top node of stack A.
+ * @param size Total number of elements in the stack.
+ */
+
+
+/*
+
+
+** GEÄNDERT: normalize_stack ruft jetzt fill_values und rank_of auf.
+** Die Logik ist gleich: Ränge landen in node->helper.
+*/
+/**
+ * @brief Assigns each node its exact 0-based rank in node->helper.
+ * @param stack Pointer to the top node of stack A.
+ * @param size Total number of elements in the stack.
+ */
 static void	normalize_stack(t_node *stack, int size)
 {
-	t_node	*current;
-	t_node	*other;
-	int		rank;
+	t_node	*cur;
+	int		*vals;
 	int		i;
 
-	current = stack;
+	if (!stack || size <= 0)
+		return ;
+	vals = malloc(sizeof(int) * size);
+	if (!vals)
+		return ;
+	fill_values(stack, vals, size);
+	qsort(vals, size, sizeof(int), cmp_int);
+	cur = stack;
 	i = 0;
-	while (current && i < size)
+	while (i < size && cur)
 	{
-		rank = 0;
-		other = stack;
-		while (other)
-		{
-			if (other->value < current->value)
-				rank++;
-			other = other->bottom;
-		}
-		current->helper = rank;
-		current = current->bottom;
+		cur->helper = rank_of(vals, size, cur->value);
+		cur = cur->bottom;
 		i++;
 	}
+	free(vals);
 }
 
 /*
