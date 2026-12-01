@@ -67,6 +67,37 @@ static void	sort_inner(t_mode *mode, size_t idx_digit)
 		pa(mode);
 }
 
+/// @brief Assigns normalized zero-based ranks to all nodes in stack a
+/// Compare each nodes vlaue against every other node node in stack a and
+/// store the count of smaller numbers in mode.helper.
+/// The smalles number receives rank 0, the largest on size_a-1
+/// @param mode Program configuration and operation counters
+void	calculate_rank(t_mode *mode)
+{
+	t_node	*cur;
+	t_node	*cmp;
+	size_t	idx_out;
+	size_t	idx_in;
+
+	idx_out = 0;
+	cur = mode->head_a;
+	while (idx_out < mode->size_a)
+	{
+		idx_in = 0;
+		cur->helper = 0;
+		cmp = mode->head_a;
+		while (idx_in < mode->size_a)
+		{
+			if (cur->value > cmp->value)
+				cur->helper++;
+			cmp = cmp->bottom;
+			idx_in++;
+		}
+		cur = cur->bottom;
+		idx_out++;
+	}
+}
+
 /// @brief Sorts stack a in ascending order using a base-2 radix sort algo.
 /// Assigns normalized zero-based ranks to all elements and interates through
 /// each bit position from the least significant bit to the most one.
