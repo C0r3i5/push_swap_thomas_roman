@@ -6,7 +6,7 @@
 /*   By: rulrich <rulrich@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 13:29:16 by twalter           #+#    #+#             */
-/*   Updated: 2026/12/01 09:45:47 by rulrich          ###   ########.fr       */
+/*   Updated: 2026/12/01 10:28:08 by rulrich          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -132,7 +132,7 @@ void	rotate_to_pos(t_mode *mode, size_t pos);
 size_t	find_insert_pos(t_mode *mode, int val);
 size_t	find_max_pos_b(t_mode *mode);
 void	rotate_b_to_pos(t_mode *mode, size_t pos);
-void push_window_to_b(t_mode *mode, int range);
-int rank_of(int *vals, int size, int value);
+void	push_window_to_b(t_mode *mode, int range);
+int		rank_of(int *vals, int size, int value);
 
 #endif
