@@ -6,7 +6,7 @@
 /*   By: twalter <twalter@student.42heilbronn.de>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 14:36:27 by twalter           #+#    #+#             */
-/*   Updated: 2026/12/01 08:58:17 by twalter          ###   ########.fr       */
+/*   Updated: 2026/12/01 09:05:53 by twalter          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,9 +46,10 @@ size_t	find_insert_pos(t_mode *mode, int val)
 	while (idx < mode->size_a && mode->size_a >= 2)
 	{
 		if (cur->value < val && val < cur->bottom->value)
-			return (idx + 1) % mode->size_a;
-		if (cur->value > cur->bottom->value && (val > cur->value || val < cur->bottom->value))
-			return (idx + 1) % mode->size_a;
+			return ((idx + 1) % mode->size_a);
+		if (cur->value > cur->bottom->value
+			&& (val > cur->value || val < cur->bottom->value))
+			return ((idx + 1) % mode->size_a);
 		cur = cur->bottom;
 		idx++;
 	}
