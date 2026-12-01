@@ -347,14 +347,19 @@ cat bench.txt
 
 ## Resources
 
+
+
+
+
 ### Use of AI
-All code and architectural decisions were written by us. AI (Google Gemini) was used strictly in an advisory, read-only role, never to generate the complete solution, and every suggestion was critically reviewed, tested, and discussed between us so that we fully understand and take responsibility for every line of code.
+All code and architectural decisions were written and made by us. AI (**Google Gemini** and **DuckAI**) was used strictly in an advisory, read-only role, never to generate the complete solution, and every suggestion was critically reviewed, tested, and discussed between us so that we fully understand and take responsibility for every line of code.
 
 Specifically, AI assisted with:
 - Explaining C concepts and answering questions that remained unclear after discussing them with peers
 - Suggesting ideas for unit tests and edge-case testing
-- Translating and proofreading documentation (Doxygen comments and README) from German into English
-- Assisting with the Mermaid diagrams in README.md
+- Translating and proofreading documentation (Doxygen comments and `README.md`)
+- Assisting with the Mermaid diagrams in `README.md`
+
 
 <br>
 
