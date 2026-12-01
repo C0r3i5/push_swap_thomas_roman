@@ -6,7 +6,7 @@
 /*   By: rulrich <rulrich@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 14:36:27 by twalter           #+#    #+#             */
-/*   Updated: 2026/12/01 09:40:47 by rulrich          ###   ########.fr       */
+/*   Updated: 2026/12/01 10:23:10 by rulrich          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -122,4 +122,3 @@ void	rotate_b_to_pos(t_mode *mode, size_t pos)
 		steps--;
 	}
 }
-
