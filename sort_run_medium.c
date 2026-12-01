@@ -6,28 +6,11 @@
 /*   By: rulrich <rulrich@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/20 22:52:23 by twalter           #+#    #+#             */
-/*   Updated: 2026/12/01 09:06:43 by rulrich          ###   ########.fr       */
+/*   Updated: 2026/12/01 09:38:18 by rulrich          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "push_swap.h"
-
-/*
-** [PROBLEM - ALT]:
-** ft_chunk_count teilte 500 Zahlen in 11 feste Chunks (~46 Zahlen pro Chunk).
-** Dadurch musste push_chunks_to_b 11-mal komplett durch Stack A rotieren
-** und spaeter mussten innerhalb jedes 46er-Blocks viele Rotationen zum
-** Suchen des Maximums gemacht werden (insgesamt > 10.000 Operationen).
-**
-** [ANPASSUNG - NEU - FEINTUNING]:
-** Statt fester Chunk-Groessen nutzen wir eine feinabgestimmte Fensterbreite
-** (Range) fuer das Sliding-Window-Verfahren:
-** - <= 20 Zahlen:  Range 5  (verhindert unnoetiges Rotieren bei kleinen Listen)
-** - <= 100 Zahlen: Range 15 (typisch ~600-650 Ops -> unter dem 700er-Limit)
-** - <= 500 Zahlen: Range 34 (spart ~200-300 Ops gegenueber 30 -> ~4.800-5.100
-**                  Ops, sicher unter dem 5.500er-Limit fuer volle Punktzahl)
-** - > 500 Zahlen:  Dynamische Skalierung (~6 % der Gesamtgroesse + 4)
-*/
 
 /**
  * @brief Determines the fine-tuned sliding window range based on element count.
@@ -50,10 +33,17 @@ static int	get_range(size_t size)
 	return ((size * 6) / 100 + 4);
 }
 
-
-/* GEÄNDERT: Neue Hilfsfunktion für qsort. Vorher gab es keine Sortierung. */
 /**
- * @brief Comparison function for qsort on int arrays.
+ * @brief Compares two int values for use with qsort.
+ *
+ * qsort passes pointers to two array elements. The function reads the
+ * integers behind them and returns a negative value if the first comes
+ * before the second, zero if they are equal, and a positive value if the
+ * first comes after the second. This sorts the array in ascending order.
+ *
+ * @param a Pointer to the first int value.
+ * @param b Pointer to the second int value.
+ * @return int 1 if a > b, -1 if a < b, 0 if a == b.
  */
 static int	cmp_int(const void *a, const void *b)
 {
@@ -65,13 +55,16 @@ static int	cmp_int(const void *a, const void *b)
 	return ((x > y) - (x < y));
 }
 
-
-/* GEÄNDERT: Ausgelagert aus normalize_stack, damit die Funktion unter 25 Zeilen bleibt. */
 /**
- * @brief Copies the values of stack A into an array.
+ * @brief Copies the values of stack A into a plain int array.
+ *
+ * Walks through stack A from the top node, following the bottom pointers,
+ * and stores each node's value in vals in that order. The copy stops after
+ * size values or earlier if the list ends. Stack A itself is not changed.
+ *
  * @param stack Pointer to the top node of stack A.
- * @param vals Array with room for at least size values.
- * @param size Number of values to copy.
+ * @param vals Array that must have room for at least size int values.
+ * @param size Number of values to copy from stack A.
  */
 static void	fill_values(t_node *stack, int *vals, int size)
 {
@@ -88,13 +81,18 @@ static void	fill_values(t_node *stack, int *vals, int size)
 	}
 }
 
-/* GEÄNDERT: Neue Hilfsfunktion, die den Rang eines Werts per Binärsuche bestimmt. */
 /**
- * @brief Returns the 0-based rank of a value in a sorted array.
- * @param vals Sorted array of values.
+ * @brief Returns the 0-based rank of a value in a sorted int array.
+ *
+ * Uses binary search to find the first position whose entry is not smaller
+ * than value. Because the array is sorted and holds unique values, that
+ * position is the number of smaller values, which is exactly the rank of
+ * value. The search range [lo, hi] shrinks by half on each step.
+ *
+ * @param vals Sorted array of unique int values.
  * @param size Number of values in the array.
- * @param value The value whose rank is searched.
- * @return int The rank of the value.
+ * @param value The value whose rank should be found. It must be in vals.
+ * @return int The 0-based rank of value (0 for the smallest, size - 1 for the largest).
  */
 static int	rank_of(int *vals, int size, int value)
 {
@@ -115,56 +113,18 @@ static int	rank_of(int *vals, int size, int value)
 	return (lo);
 }
 
-/*
-** [PROBLEM - ALT]:
-** 1. KRITISCHER BUG: In 'while (size-- > 0)' wurde 'size' heruntergezaehlt
-**    und in der inneren Schleife ('++j < size + 1') als Grenze genutzt.
-**    Dadurch wurde das 1. Element mit allen 500 verglichen, das 250. nur noch
-**    mit 250 und das letzte nur noch mit 1 Element! Fast die gesamte untere
-**    Haelfte von Stack A bekam dadurch rank = 0 oder 1 und landete unsortiert
-**    im selben Chunk.
-** 2. 'rank / max_chunc' hat den exakten Rang verworfen. Fuer das Sliding
-**    Window brauchen wir aber den genauen Rang (0 bis size - 1) in 'helper'.
-**
-** [ANPASSUNG - NEU]:
-** Parameter 'max_chunc' entfernt, eigene Laufvariable 'i' eingefuehrt (damit
-** 'size' unveraendert bleibt) und den exakten Rang direkt in 'helper' abgelegt.
-*/
-
 /**
- * @brief Assigns each node its exact sorted rank index in node->helper.
+ * @brief Assigns each node in stack A its 0-based rank in node->helper.
  *
- * Compares every element against all other elements in the stack by counting
- * how many values are smaller, storing the resulting 0-based rank in helper.
+ * Copies all values of stack A into an array and sorts it with qsort. Then
+ * walks through stack A again and stores the rank of each node's value in
+ * node->helper, using rank_of for the lookup. Rank 0 is the smallest value,
+ * size - 1 the largest. Stack A keeps its order and values. If memory for
+ * the temporary array cannot be allocated, the function returns without
+ * setting any ranks.
  *
  * @param stack Pointer to the top node of stack A.
- * @param size Total number of elements in the stack.
- */
-/*
-** GEÄNDERT: Deine Version zählte für jeden Knoten alle kleineren Werte mit
-** einer doppelten Schleife (O(n²)). Jetzt werden die Werte einmal kopiert,
-** sortiert, und für jeden Knoten wird der Rang per Binärsuche bestimmt.
-** Bei eindeutigen Werten ergibt das dieselben Ränge wie vorher.
-** Die Ergebnisse landen weiterhin in node->helper.
-** Der Parameter max_chunc war schon in der letzten Version entfernt.
-*/
-/**
- * @brief Assigns each node its exact 0-based rank in node->helper.
- * @param stack Pointer to the top node of stack A.
- * @param size Total number of elements in the stack.
- */
-
-
-/*
-
-
-** GEÄNDERT: normalize_stack ruft jetzt fill_values und rank_of auf.
-** Die Logik ist gleich: Ränge landen in node->helper.
-*/
-/**
- * @brief Assigns each node its exact 0-based rank in node->helper.
- * @param stack Pointer to the top node of stack A.
- * @param size Total number of elements in the stack.
+ * @param size Total number of elements in stack A.
  */
 static void	normalize_stack(t_node *stack, int size)
 {
@@ -189,62 +149,6 @@ static void	normalize_stack(t_node *stack, int size)
 	}
 	free(vals);
 }
-
-/*
-** [PROBLEM - ALT]:
-** 1. push_chunks_to_b schob die Chunks absteigend (d bis 0) nach B. Dadurch
-**    lagen die groessten Zahlen ganz UNTEN in B und die kleinsten OBEN.
-**    find_max_pos_b musste sich jedes Mal erst durch die kleinen Chunks
-**    hindurchrotieren.
-** 2. Es wurde d-mal komplett durch Stack A rotiert.
-**
-** [ANPASSUNG - NEU]:
-** Sliding-Window (Sanduhr-Prinzip) in einem einzigen Durchlauf ueber Stack A:
-** - Werte <= i werden nach B geschoben und nach unten rotiert (pb + rb).
-** - Werte <= i + range bleiben oben in B liegen (pb).
-** Ergebnis: Die groessten Zahlen liegen in B bereits ganz oben und ganz unten
-** (direkt griffbereit fuer find_max_pos_b), die kleinsten in der Mitte.
-*/
-
-/**
- * @brief Pushes all elements from stack A to stack B using a sliding window.
- *
- * Builds an hourglass distribution on stack B in a single pass: elements
- * with rank <= i are pushed and rotated to the bottom (pb + rb), elements
- * within i + range stay at the top (pb), and larger elements are rotated (ra).
- *
- * @param mode Pointer to the main program structure holding both stacks.
- * @param range The sliding window width controlling push thresholds.
- */
-static void	push_window_to_b(t_mode *mode, int range)
-{
-	int	i;
-
-	i = 0;
-	while (mode->head_a != NULL)
-	{
-		if (mode->head_a->helper <= i)
-		{
-			pb(mode);
-			rb(mode);
-			i++;
-		}
-		else if (mode->head_a->helper <= i + range)
-		{
-			pb(mode);
-			i++;
-		}
-		else
-			ra(mode);
-	}
-}
-
-/*
-** [ANPASSUNG - NEU]:
-** Variablen 'chunk' und 'd' entfernt, da normalize_stack jetzt den exakten
-** Rang setzt und push_window_to_b alle Elemente in einem Rutsch nach B schiebt.
-** Die Ruecksortier-Schleife unten (find_max_pos_b + pa) bleibt unveraendert.
-*/
 
 /**
  * @brief Sorts stack A in ascending order using the medium (range) strategy.

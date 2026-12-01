@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   stack_operations_utils.c                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: twalter <twalter@student.42heilbronn.de>   +#+  +:+       +#+        */
+/*   By: rulrich <rulrich@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 14:36:27 by twalter           #+#    #+#             */
-/*   Updated: 2026/12/01 09:05:53 by twalter          ###   ########.fr       */
+/*   Updated: 2026/12/01 09:34:15 by rulrich          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -120,5 +120,38 @@ void	rotate_b_to_pos(t_mode *mode, size_t pos)
 	{
 		rrb(mode);
 		steps--;
+	}
+}
+
+/**
+ * @brief Pushes all elements from stack A to stack B using a sliding window.
+ *
+ * Builds an hourglass distribution on stack B in a single pass: elements
+ * with rank <= i are pushed and rotated to the bottom (pb + rb), elements
+ * within i + range stay at the top (pb), and larger elements are rotated (ra).
+ *
+ * @param mode Pointer to the main program structure holding both stacks.
+ * @param range The sliding window width controlling push thresholds.
+ */
+static void	push_window_to_b(t_mode *mode, int range)
+{
+	int	i;
+
+	i = 0;
+	while (mode->head_a != NULL)
+	{
+		if (mode->head_a->helper <= i)
+		{
+			pb(mode);
+			rb(mode);
+			i++;
+		}
+		else if (mode->head_a->helper <= i + range)
+		{
+			pb(mode);
+			i++;
+		}
+		else
+			ra(mode);
 	}
 }
