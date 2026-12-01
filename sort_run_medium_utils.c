@@ -6,7 +6,7 @@
 /*   By: rulrich <rulrich@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 09:40:36 by rulrich           #+#    #+#             */
-/*   Updated: 2026/12/01 09:47:41 by rulrich          ###   ########.fr       */
+/*   Updated: 2026/12/01 10:22:03 by rulrich          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,7 +56,8 @@ void	push_window_to_b(t_mode *mode, int range)
  * @param vals Sorted array of unique int values.
  * @param size Number of values in the array.
  * @param value The value whose rank should be found. It must be in vals.
- * @return int The 0-based rank of value (0 for the smallest, size - 1 for the largest).
+ * @return int The 0-based rank of value (0 for the smallest,
+ * size - 1 for the largest).
  */
 int	rank_of(int *vals, int size, int value)
 {
