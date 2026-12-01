@@ -6,7 +6,7 @@
 /*   By: twalter <twalter@student.42heilbronn.de>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/20 22:51:46 by twalter           #+#    #+#             */
-/*   Updated: 2026/12/01 09:40:47 by twalter          ###   ########.fr       */
+/*   Updated: 2026/12/01 10:01:02 by twalter          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,16 +58,7 @@ static void	push_min_to_b(t_mode *mode)
 	size_t	pos;
 
 	pos = find_min_pos_a(mode);
-	if (pos <= mode->size_a / 2)
-	{
-		while (pos-- > 0)
-			ra(mode);
-	}
-	else
-	{
-		while (pos++ < mode->size_a)
-			rra(mode);
-	}
+	rotate_to_pos(mode, pos);
 	pb(mode);
 }
 
