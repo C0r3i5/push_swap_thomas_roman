@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   stack_operations_utils.c                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: twalter <twalter@student.42heilbronn.de>   +#+  +:+       +#+        */
+/*   By: rulrich <rulrich@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 14:36:27 by twalter           #+#    #+#             */
-/*   Updated: 2026/11/26 13:08:30 by twalter          ###   ########.fr       */
+/*   Updated: 2026/12/01 08:34:05 by rulrich          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,11 +70,13 @@ size_t	find_max_pos_b(t_mode *mode)
 	size_t	max_pos;
 	int		max_value;
 
+	if (!mode || !mode->head_b || mode->size_b == 0)
+		return (0);
 	cur = mode->head_b;
 	max_value = cur->value;
 	max_pos = 0;
 	idx = 0;
-	while (idx < mode->size_b)
+	while (cur && idx < mode->size_b)
 	{
 		if (cur->value > max_value)
 		{
