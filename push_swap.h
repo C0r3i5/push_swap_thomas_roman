@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   push_swap.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rulrich <rulrich@student.42heilbronn.de    +#+  +:+       +#+        */
+/*   By: twalter <twalter@student.42heilbronn.de>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 13:29:16 by twalter           #+#    #+#             */
-/*   Updated: 2026/12/01 09:45:47 by rulrich          ###   ########.fr       */
+/*   Updated: 2026/12/01 10:41:30 by twalter          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -102,6 +102,7 @@ t_node	*new_node(int value);
 int		find_dub(t_node **lst, int value);
 int		append_unique(t_node **lst_a, t_node *node, t_mode *mode);
 double	compute_disorder(t_mode mode);
+void	heal_node_list(t_node **head, size_t *size);
 
 void	sa(t_mode *mode);
 void	sb(t_mode *mode);
@@ -118,8 +119,6 @@ void	rrr(t_mode *mode);
 void	pa(t_mode *mode);
 void	pb(t_mode *mode);
 
-void	heal_node_list(t_node **head, size_t *size);
-
 void	print_bench(t_mode mode);
 
 void	start_sort(t_mode *mode);
@@ -132,7 +131,7 @@ void	rotate_to_pos(t_mode *mode, size_t pos);
 size_t	find_insert_pos(t_mode *mode, int val);
 size_t	find_max_pos_b(t_mode *mode);
 void	rotate_b_to_pos(t_mode *mode, size_t pos);
-void push_window_to_b(t_mode *mode, int range);
-int rank_of(int *vals, int size, int value);
 
+void	push_window_to_b(t_mode *mode, int range);
+int		rank_of(int *vals, int size, int value);
 #endif

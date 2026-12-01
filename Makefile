@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: rulrich <rulrich@student.42heilbronn.de    +#+  +:+       +#+         #
+#    By: twalter <twalter@student.42heilbronn.de>   +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/11/19 13:24:31 by twalter           #+#    #+#              #
-#    Updated: 2026/12/01 09:46:16 by rulrich          ###   ########.fr        #
+#    Updated: 2026/12/01 10:26:55 by twalter          ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -21,13 +21,7 @@ CC := cc
 
 RM := rm -f
 
-# CFLAGS := -Wall -Wextra -Werror -I$(FT_PRINTF_PATH)
-
-# CFLAGS := -Wall -Wextra -Werror -I$(FT_PRINTF_PATH) -fsanitize=address
-
-CFLAGS := -I$(FT_PRINTF_PATH) -fsanitize=address
-
-# CFLAGS := -I$(FT_PRINTF_PATH)
+CFLAGS := -Wall -Wextra -Werror -I$(FT_PRINTF_PATH)
 
 SOURCES := push_swap.c arguments.c node_functions.c stack_operations_1.c \
 			stack_operations_2.c stack_operations_3.c stack_operations_4.c \

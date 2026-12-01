@@ -6,7 +6,7 @@
 /*   By: twalter <twalter@student.42heilbronn.de>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/20 22:52:41 by twalter           #+#    #+#             */
-/*   Updated: 2026/11/26 13:00:26 by twalter          ###   ########.fr       */
+/*   Updated: 2026/12/01 10:40:13 by twalter          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -72,7 +72,7 @@ static void	sort_inner(t_mode *mode, size_t idx_digit)
 /// store the count of smaller numbers in mode.helper.
 /// The smalles number receives rank 0, the largest on size_a-1
 /// @param mode Program configuration and operation counters
-void	calculate_rank(t_mode *mode)
+static void	calculate_rank(t_mode *mode)
 {
 	t_node	*cur;
 	t_node	*cmp;
