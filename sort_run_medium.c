@@ -6,7 +6,7 @@
 /*   By: rulrich <rulrich@student.42heilbronn.de    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/20 22:52:23 by twalter           #+#    #+#             */
-/*   Updated: 2026/12/01 09:45:01 by rulrich          ###   ########.fr       */
+/*   Updated: 2026/12/01 10:12:33 by rulrich          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,13 +24,15 @@
  */
 static int	get_range(size_t size)
 {
-	if (size <= 20)
-		return (5);
-	if (size <= 100)
-		return (15);
-	if (size <= 500)
-		return (34);
-	return ((size * 6) / 100 + 4);
+	size_t	range;
+
+	if (size == 0)
+		return (1);
+	range = 1;
+	while (range < size / range
+		|| (range == size / range && size % range != 0))
+		range++;
+	return ((int)range);
 }
 
 /**
