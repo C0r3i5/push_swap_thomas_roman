@@ -147,7 +147,7 @@ Both stacks (`A` and `B`) are implemented as **circular doubly-linked lists** (`
 <br>
 
 <details>
-    <summary>Details: Circular double-linked list (Diagram 1)</summary>
+    <summary>Details: Circular double-linked list</summary>
 
 ```mermaid
 classDiagram
