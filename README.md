@@ -84,121 +84,49 @@ flowchart TD
 <br>
 
 ## Algorithm and Data Structure
-.......
 
-## Instructions
+### Linked lists
 
-### Compilation
-....
-
-### Usage
-....
-
-### Makefile Rules
-.....
-
-## Resources
-
-### Classic References
-.....
-
-### Use of AI
-......
-
-
-
-```mermaid
-flowchart TD
-	Start(["Start: main(argc, argv)"]) --> CheckArgc{"argc < 2?"}
-	CheckArgc -->|Yes| Exit0(["Exit (0)"])
-	CheckArgc -->|No| Parse["parse_arguments(argc, argv, &mode, &lst_a)"]
-
-	Parse -->|"Error (-1)"| PrintErr["Write 'Error\\n' to stderr"]
-	PrintErr --> FreeErr["free_stack(&head_a)"]
-	FreeErr --> Exit1(["Exit (1)"])
-
-	Parse -->|"OK (0)"| CheckSize{"size_a == 0?"}
-	CheckSize -->|Yes| Exit0
-	CheckSize -->|No| Disorder["compute_disorder(mode)"]
-
-	Disorder --> Resolve{"resolve_algo(&mode)"}
-	Resolve -->|"--simple or (adaptive & d < 0.2)"| Simple["used_algo = SIMPLE"]
-	Resolve -->|"--medium or (adaptive & 0.2 <= d < 0.5)"| Medium["used_algo = MEDIUM"]
-	Resolve -->|"--complex or (adaptive & d >= 0.5)"| Complex["used_algo = COMPLEX"]
-
-	Simple --> IsSorted{"disorder == 0.0 or size_a < 2?"}
-	Medium --> IsSorted
-	Complex --> IsSorted
-
-	IsSorted -->|Yes| BenchCheck{"bench_active == 1?"}
-	IsSorted -->|No| RunSort["Run selected sort & print ops to stdout"]
-	RunSort --> BenchCheck
-
-	BenchCheck -->|Yes| PrintBench["print_bench(mode) to stderr"]
-	BenchCheck -->|No| FreeAll["free_stack(A) & free_stack(B)"]
-	PrintBench --> FreeAll
-	FreeAll --> Exit0
-```
-
-<details>
-	<summary>Details: Argument & Input Parsing (parse_arguments)</summary>
-
-```mermaid
-flowchart TD
-	Start(["parse_arguments(argc, argv, mode, lst_a)"]) --> Init["idx = 1"]
-	Init --> LoopArg{"idx < argc?"}
-	LoopArg -->|No| RetOK(["Return 0"])
-	LoopArg -->|Yes| IsFlag{"is_flag(argv[idx], mode)"}
-
-	IsFlag -->|"1 (valid flag)"| NextArg["idx++"]
-	IsFlag -->|"-1 (duplicate strategy flag)"| RetErr(["Return -1"])
-	IsFlag -->|"0 (number arg)"| Split["parts = ft_split(argv[idx], ' ')"]
-
-	Split --> EmptyCheck{"parts == NULL or parts[0] == NULL?"}
-	EmptyCheck -->|Yes| FreeSplitErr["free_split(parts)"] --> RetErr
-	EmptyCheck -->|No| PartLoop{"parts[j] != NULL?"}
-
-	PartLoop -->|No| FreeSplitOK["free_split(parts)"] --> NextArg
-	PartLoop -->|Yes| Atoi["node = atoi_strict_node(parts[j])"]
-
-	Atoi --> NodeNull{"node == NULL? (non-int / overflow)"}
-	NodeNull -->|Yes| FreeBoth["free_split(parts) & free(node)"] --> RetErr
-	NodeNull -->|No| Append{"append_unique(lst_a, node, mode)"}
-
-	Append -->|"-1 (duplicate value)"| FreeBoth
-	Append -->|"0 (added)"| NextPart["j++"] --> PartLoop
-
-	NextArg --> LoopArg
-```
-
-</details>
-
-<details>
-    <summary>Details: Simple, Medium & Complex Sorting Strategies</summary>
-
-```mermaid
-flowchart LR
-	Start(["start_sort(mode)"]) --> Dispatch{"mode.used_algo"}
-	Dispatch -->|SIMPLE| S["sort_simple(mode) - O(n^2)"]
-	Dispatch -->|MEDIUM| M["sort_medium(mode) - O(n*sqrt(n))"]
-	Dispatch -->|COMPLEX| C["sort_complex(mode) - O(n log n)"]
-```
-
-</details>
-
-## Algorithm Explanation & Justification
 
 ### List
 
-Both stacks (`A` and `B`) are implemented as **circular doubly-linked lists** (`t_node`). Each node stores:
-- `value`: the integer value
-- `position`: the 0-based index from the top of the stack (`0` = head)
-- `top`: pointer to the previous node (the head's `top` points to the last node)
-- `bottom`: pointer to the next node (the last node's `bottom` points to the head)
+Both stacks (`A` and `B`) are implemented as **circular doubly-linked lists** (`t_node`), managed alongside stack metadata inside the `t_mode` configuration struct.
+
+
+#### Node Structure (`t_node`)
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `value` | `int` | Signed integer value stored in this node. |
+| `top` | `struct s_node *` | Pointer to the previous node (`head->top` points to the tail; self-referencing when single-node). |
+| `bottom` | `struct s_node *` | Pointer to the next node (`tail->bottom` points to the head; self-referencing when single-node). |
+| `position` | `size_t` | 0-based index of this node's position from the top of the stack (`0` = head). |
+| `helper` | `int` | Auxiliary integer field used during sorting and indexing operations. |
+
+#### Program State Structure (`t_mode`)
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `sa`, `sb`, `ss` | `size_t` | Operation counters for swap moves (`sa`, `sb`, and simultaneous `ss`). |
+| `pa`, `pb` | `size_t` | Operation counters for push moves between stacks `A` and `B`. |
+| `ra`, `rb`, `rr` | `size_t` | Operation counters for upward rotate moves (`ra`, `rb`, and simultaneous `rr`). |
+| `rra`, `rrb`, `rrr` | `size_t` | Operation counters for reverse rotate moves (`rra`, `rrb`, and simultaneous `rrr`). |
+| `disorder` | `double` | Normalized measure in $[0.0, 1.0]$ indicating how unsorted the initial input is. |
+| `algo` | `t_algo` | Sorting algorithm requested by the user (or adaptive default). |
+| `used_algo` | `t_algo` | Sorting algorithm that was actually executed. |
+| `bench_active` | `int` | Flag indicating whether benchmark output mode is enabled (`non-zero` = active). |
+| `head_a`, `head_b` | `t_node *` | Pointers to the top (head) nodes of stack `A` and stack `B`. |
+| `size_a`, `size_b` | `size_t` | Current number of elements in stack `A` and stack `B`. |
+
+<br>
+<br>
 
 **Why a circular doubly-linked list?**
 - **O(1) rotations:** `ra`/`rb` (`head = head->bottom`) and `rra`/`rrb` (`head = head->top`) only move the head pointer without traversing the list to find the tail.
-- **O(1) push and swap:** `pa`/`pb` and `sa`/`sb` only relink a fixed number of pointers at the head, avoiding array shifts.
+- **O(1) push, swap, and append:** `pa`/`pb`, `sa`/`sb`, and `append_unique` only relink a fixed number of pointers using `head->top` as the tail, avoiding array shifts or tail searches.
+
+<br>
+<br>
 
 <details>
     <summary>Details: Circular double-linked list (Diagram 1)</summary>
@@ -207,14 +135,18 @@ Both stacks (`A` and `B`) are implemented as **circular doubly-linked lists** (`
 classDiagram
 	direction LR
 
-	class head {
-		Pointer to Node 1
+	class mode {
+		+head_a : *Node1
+		+head_b : NULL
+		+size_a : 3
+		+size_b : 0
 	}
 
 	class Node1 {
 		+top : *Node3
 		+position : 0
 		+value : 1
+		+helper : 0
 		+bottom : *Node2
 	}
 
@@ -222,6 +154,7 @@ classDiagram
 		+top : *Node1
 		+position : 1
 		+value : 2
+		+helper : 0
 		+bottom : *Node3
 	}
 
@@ -229,10 +162,11 @@ classDiagram
 		+top : *Node2
 		+position : 2
 		+value : 3
+		+helper : 0
 		+bottom : *Node1
 	}
 
-	head --> Node1 : point to
+	mode --> Node1 : head_a
 
 	Node1 --> Node2 : bottom
 	Node2 --> Node1 : top
@@ -242,56 +176,45 @@ classDiagram
 
 	Node1 --> Node3 : top
 	Node3 --> Node1 : bottom
-
 ```
 
 </details>
 
-<details>
-    <summary>Details: Circular double-linked list (Diagram 2)</summary>
 
-```mermaid
-flowchart TB
-	%% Pointer
-	HEAD([HEAD]) -->|point to| Node1
 
-	%% Node 3
-	subgraph Node3 [Node 3]
-		direction TB
-		N3_P["top: Node 2"] ~~~ N3_I["position: 2"] ~~~ N3_V["value: 30"] ~~~ N3_N["bottom: Node 1"]
-	end
+<br>
+<br>
 
-	%% Node 2
-	subgraph Node2 [Node 2]
-		direction TB
-		N2_P["top: Node 1"] ~~~ N2_I["position: 1"] ~~~ N2_V["value: 20"] ~~~ N2_N["bottom: Node 3"]
-	end
 
-	%% Node 1
-	subgraph Node1 [Node 1]
-		direction TB
-		N1_P["top: Node 3"] ~~~ N1_I["position: 0"] ~~~ N1_V["value: 10"] ~~~	N1_N["bottom: Node 2"]
-	end
+**Core List & Metric Operations:**
 
-	Node1 -->|bottom| Node2
-	Node2 -->|bottom| Node3
-	Node3 -->|bottom| Node1
+| Function | Description |
+| :--- | :--- |
+| `new_node` | Allocates a standalone self-referencing node (`top = node`, `bottom = node`, `position = 0`). |
+| `find_dub` | Traverses the circular ring to detect duplicate values before insertion. |
+| `append_unique` | Validates uniqueness via `find_dub` ($O(n)$), links a new node at the tail (`head_a->top`) in $O(1)$, assigns its `position`, and increments `size_a`. |
+| `heal_node_list` | Re-indexes all `position` fields (`0` to `size - 1`) and synchronizes the stack `size` counter after structural stack modifications. |
+| `compute_disorder` | Calculates a normalized disorder metric in $[0.0, 1.0]$ by comparing all element pairs ($\frac{\text{inversions}}{\text{total\_pairs}}$) to guide algorithm selection. |
 
-	Node1 -->|top| Node3
-	Node2 -->|top| Node1
-	Node3 -->|top| Node2
-```
-
-</details>
+<br>
+<br>
 
 ### Adaptive Strategy
 
-When `--adaptive` (or no strategy flag) is used, the program computes the initial `disorder` ratio ($0.0$ = already sorted, $1.0$ = completely reversed) and selects the sorting strategy accordingly:
-- `disorder < 0.2` → **Simple** ($O(n^2)$)
-- `0.2 <= disorder < 0.5` → **Medium** ($O(n\sqrt{n})$)
-- `disorder >= 0.5` → **Complex** ($O(n \log n)$)
+When `--adaptive` (or no strategy flag) is used, the program computes the initial `disorder` ratio ($0.0$ = already sorted, $1.0$ = completely reversed) via `compute_disorder` and selects the sorting strategy accordingly:
 
-# Instructions
+| Disorder Range | Selected Strategy | Target Time Complexity |
+| :--- | :--- | :---: |
+| `disorder < 0.2` | **Simple** | $O(n^2)$ |
+| `0.2 <= disorder < 0.5` | **Medium** | $O(n\sqrt{n})$ |
+| `disorder >= 0.5` | **Complex** | $O(n \log n)$ |
+
+
+<br>
+<br>
+
+
+## Instructions
 
 ## Build
 
@@ -320,6 +243,9 @@ To clean and recreate with one command use
 
 	make re
 
+<br>
+<br>
+
 ## Usage
 
 Run `push_swap` with a list of integers (as separate arguments or a single quoted string):
@@ -329,13 +255,17 @@ Run `push_swap` with a list of integers (as separate arguments or a single quote
 ./push_swap "2 1 3 6 5 8"
 ```
 
+<br>
+
 ### Strategy & Benchmark Flags
 
-- --adaptive (default): Selects the strategy automatically based on the initial disorder.
-- --simple: Forces the O(n²) algorithm.
-- --medium: Forces the O(n√n) algorithm.
-- --complex: Forces the O(n log n) algorithm.
-- --bench: Prints disorder, selected strategy, total operation count, and individual operation counts to stderr.
+- `--adaptive` *(default)*: Selects the strategy automatically based on the initial disorder.
+- `--simple`: Forces the O(n²) algorithm.
+- `--medium`: Forces the \(O(n\sqrt{n})\) algorithm.
+- `--complex`: Forces the \(O(n \log n)\) algorithm.
+- `--bench`: Prints disorder, selected strategy, total operation count, and individual operation counts to `stderr`.
+
+<br>
 
 ```bash
 ./push_swap --medium 4 67 3 87 23
@@ -343,9 +273,63 @@ Run `push_swap` with a list of integers (as separate arguments or a single quote
 ./push_swap --bench --complex "4 67 3 87 23"
 ```
 
-# Resources
+<br>
 
-## AI use
+### Evaluation & Benchmark Tests
+
+**Verify sorting correctness with the checker (forcing a specific strategy):**
+```bash
+ARG="4 67 3 87 23"; ./push_swap --complex $ARG | ./checker_linux $ARG
+```
+<br>
+
+**Count total operations on large inputs (100 and 500 random numbers):**
+```bash
+# 100 random numbers
+shuf -i 0-9999 -n 100 > args.txt; ./push_swap $(cat args.txt) | wc -l
+
+# 500 random numbers
+shuf -i 0-9999 -n 500 > args.txt; ./push_swap $(cat args.txt) | wc -l
+```
+
+<br>
+
+**Run with `--bench` enabled (verify via checker on `stdout` while capturing metrics from `stderr`):**
+```bash
+shuf -i 0-9999 -n 500 > args.txt
+./push_swap --bench $(cat args.txt) 2> bench.txt | ./checker_linux $(cat args.txt)
+cat bench.txt
+```
+<br>
+
+Example `bench.txt` output:
+```text
+[bench] disorder:  49.93%
+[bench] strategy:  Adaptive / O(n√n)
+[bench] total_ops: 7997
+[bench] sa:  0  sb:  0  ss:  0  pa:  500  pb:  500
+[bench] ra:  4840  rb:  1098  rr:  0  rra:  0  rrb:  1059  rrr:  0
+```
+
+<br>
+
+
+**Pipe operations to the checker while saving benchmark metrics on a small input:**
+```bash
+ARG="4 67 3 87 23"; ./push_swap --bench --adaptive \(ARG 2> bench.txt \vert{} ./checker_linux\)ARG
+cat bench.txt
+```
+
+**Error management tests (must print `Error` to `stderr`):**
+```bash
+./push_swap --adaptive 0 one 2 3
+./push_swap --simple 3 2 3
+```
+
+
+## Resources
+
+### Use of AI
 All code and architectural decisions were written by us. AI (Google Gemini) was used strictly in an advisory, read-only role, never to generate the complete solution, and every suggestion was critically reviewed, tested, and discussed between us so that we fully understand and take responsibility for every line of code.
 
 Specifically, AI assisted with:
@@ -354,19 +338,29 @@ Specifically, AI assisted with:
 - Translating and proofreading documentation (Doxygen comments and README) from German into English
 - Assisting with the Mermaid diagrams in README.md
 
-## Used Resources:
+### Used Resources:
 - Peers :)
 - Stackoverflow
-- Gemini
+- [Gemini](https://gemini.google.com/app)
+- [DUCK AI](https://duck.ai/)
 
-## Files in the project folder
-- `push_swap.c`: Program entry point, error handling, and cleanup.
-- `push_swap.h`: Data structures (`t_node`, `t_mode`, `t_algo`) and prototypes.
-- `arguments.c`: CLI flag and integer argument parsing.
-- `node_functions.c`: Node creation, duplicate check, disorder calculation, and list healing.
-- `stack_operations_1.c` – `stack_operations_4.c`: Stack operations (`sa`, `sb`, `ss`, `ra`, `rb`, `rr`,
-`rra`, `rrb`, `rrr`, `pa`, `pb`).
-- `sort_selector.c`: Adaptive strategy resolution and sort dispatching.
-- `bench.c`: Benchmark output formatting to `stderr`.
-- `Makefile`: Build rules for `push_swap` and `ft_printf`.
-- `ft_printf/`: Custom `ft_printf` and `libft` libraries.
+### Files in the project folder
+
+| File / Directory | Description |
+| :--- | :--- |
+| `push_swap.c` | Program entry point, error handling, and memory cleanup. |
+| `push_swap.h` | Data structures (`t_node`, `t_mode`, `t_algo`) and function prototypes. |
+| `arguments.c` | CLI flag and integer argument parsing. |
+| `node_functions.c` | Node creation, duplicate check, disorder calculation, and list healing. |
+| `stack_operations_1.c` – `stack_operations_4.c` | Core stack operations (`sa`, `sb`, `ss`, `ra`, `rb`, `rr`, `rra`, `rrb`, `rrr`, `pa`, `pb`). |
+| `stack_operations_utils.c` | Helper utilities for stack manipulation and pointer updates. |
+| `sort_selector.c` | Adaptive strategy resolution and sort dispatching. |
+| `sort_run_simple.c` | $O(n^2)$ sorting algorithm implementation. |
+| `sort_run_medium.c` | $O(n\sqrt{n})$ sorting algorithm implementation. |
+| `sort_run_medium_utils.c` | Helper functions for the medium sorting strategy. |
+| `sort_run_complex.c` | $O(n \log n)$ sorting algorithm implementation. |
+| `bench.c` | Benchmark metrics output formatting to `stderr`. |
+| `Makefile` | Build rules for `push_swap` and `ft_printf`. |
+| `README.md` | Project documentation and usage guide. |
+| `ft_printf/` | Custom `ft_printf` and `libft` libraries. |
+
