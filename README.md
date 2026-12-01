@@ -28,7 +28,7 @@
 | `README.md` | **Both** | Project documentation and usage guide. |
 | `ft_printf/` | **Both** | Custom `ft_printf` and `libft` libraries. |
 
-
+<br>
 
 ### Key Features
 
