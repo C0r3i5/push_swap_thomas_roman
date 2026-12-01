@@ -6,7 +6,7 @@
 /*   By: twalter <twalter@student.42heilbronn.de>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/20 13:19:35 by twalter           #+#    #+#             */
-/*   Updated: 2026/11/26 13:10:26 by twalter          ###   ########.fr       */
+/*   Updated: 2026/12/01 10:52:11 by twalter          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,7 +55,7 @@ static t_node	*atoi_strict_node(char *arg)
 			return (NULL);
 		num_value = (num_value) * 10 + (arg[idx] - '0');
 		idx++;
-		if (num_value * sign > INT_MAX || num_value * sign < INT_MIN)
+		if (num_value * sign > 2147483647 || num_value * sign < -2147483648)
 			return (NULL);
 	}
 	return (new_node((int)(num_value * sign)));

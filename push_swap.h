@@ -6,11 +6,7 @@
 /*   By: twalter <twalter@student.42heilbronn.de>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 13:29:16 by twalter           #+#    #+#             */
-<<<<<<< HEAD
-/*   Updated: 2026/12/01 10:41:30 by twalter          ###   ########.fr       */
-=======
-/*   Updated: 2026/12/01 10:28:08 by rulrich          ###   ########.fr       */
->>>>>>> 29793e553dda4f642ef6fb51205a8c8d0e816409
+/*   Updated: 2026/12/01 10:48:25 by twalter          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +15,6 @@
 
 # include "./ft_printf/ft_printf.h"
 # include "./ft_printf/libft/libft.h"
-# include <limits.h>
 
 /// @brief Enum with the selectable sort algos
 typedef enum e_algo
@@ -129,17 +124,11 @@ void	start_sort(t_mode *mode);
 void	sort_simple(t_mode *mode);
 void	sort_medium(t_mode *mode);
 void	sort_complex(t_mode *mode);
-void	sort_adaptive(t_mode *mode);
 
 void	rotate_to_pos(t_mode *mode, size_t pos);
 size_t	find_insert_pos(t_mode *mode, int val);
 size_t	find_max_pos_b(t_mode *mode);
 void	rotate_b_to_pos(t_mode *mode, size_t pos);
-<<<<<<< HEAD
-=======
-void	push_window_to_b(t_mode *mode, int range);
-int		rank_of(int *vals, int size, int value);
->>>>>>> 29793e553dda4f642ef6fb51205a8c8d0e816409
 
 void	push_window_to_b(t_mode *mode, int range);
 int		rank_of(int *vals, int size, int value);
