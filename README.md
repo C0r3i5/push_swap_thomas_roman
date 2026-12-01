@@ -8,9 +8,27 @@
 
 <br>
 
-### Job Splitt
-...........
-<br>
+### Files in the project folder
+
+| File / Directory | Owner | Description |
+| :--- | :---: | :--- |
+| `push_swap.c` | **twalter** | Program entry point, error handling, and memory cleanup. |
+| `push_swap.h` | **Both** | Data structures (`t_node`, `t_mode`, `t_algo`) and function prototypes. |
+| `arguments.c` | **twalter** | CLI flag and integer argument parsing. |
+| `node_functions.c` | **twalter** | Node creation, duplicate check, disorder calculation, and list healing. |
+| `stack_operations_1.c` – `stack_operations_4.c` | **twalter** | Core stack operations (`sa`, `sb`, `ss`, `ra`, `rb`, `rr`, `rra`, `rrb`, `rrr`, `pa`, `pb`). |
+| `stack_operations_utils.c` | **Both** | Helper utilities for stack manipulation and pointer updates. |
+| `sort_selector.c` | **twalter** | Adaptive strategy resolution and sort dispatching. |
+| `sort_run_simple.c` | **Both** | $O(n^2)$ sorting algorithm implementation. |
+| `sort_run_medium.c` | **rulrich** | $O(n\sqrt{n})$ sorting algorithm implementation. |
+| `sort_run_medium_utils.c` | **rulrich** | Helper functions for the medium sorting strategy. |
+| `sort_run_complex.c` | **twalter** | $O(n \log n)$ sorting algorithm implementation. |
+| `bench.c` | **twalter** | Benchmark metrics output formatting to `stderr`. |
+| `Makefile` | **twalter** | Build rules for `push_swap` and `ft_printf`. |
+| `README.md` | **Both** | Project documentation and usage guide. |
+| `ft_printf/` | **Both** | Custom `ft_printf` and `libft` libraries. |
+
+
 
 ### Key Features
 
@@ -338,11 +356,16 @@ Specifically, AI assisted with:
 - Translating and proofreading documentation (Doxygen comments and README) from German into English
 - Assisting with the Mermaid diagrams in README.md
 
+<br>
+
 ### Used Resources:
-- Peers :)
+- Peers
 - Stackoverflow
+- [FT_PS_Tester](https://github.com/italoalmeida0/ft_ps_tester)
 - [Gemini](https://gemini.google.com/app)
 - [DUCK AI](https://duck.ai/)
+
+<br>
 
 ### Files in the project folder
 
