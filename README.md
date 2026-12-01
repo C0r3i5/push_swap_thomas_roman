@@ -6,16 +6,82 @@
 
 `push_swap` is a sorting project from the 42 curriculum. Its goal is to sort a list of unique integers in ascending order on **stack A**, using an auxiliary **stack B** and a restricted set of stack operations (`sa`, `sb`, `ss`, `pa`, `pb`, `ra`, `rb`, `rr`, `rra`, `rrb`, `rrr`). The program aims to sort the input using as few operations as possible.
 
+<br>
+
+### Job Splitt
+...........
+<br>
 
 ### Key Features
 
 | Strategy | Algorithm | Description |
 |---|---|---|
 | **Simple** | Selection-sort adaptation | Started as a bubble-sort adaptation and was later optimized into a minimum-extraction strategy, reducing unnecessary stack operations. |
-| **Medium** | Rank-based chunk sorting | Normalizes values to ranks, distributes them to stack B using a sliding window, then repeatedly brings the maximum value to the top before pushing it back to stack A. |
-| **Complex** | Radix-sort adaptation ([LSD/MSD]) | Sorts rank-normalized values by processing their digits or bits, using stack operations to partition and reorder the elements. |
+| **Medium** | Rank-based sliding-window chunk sort | Started with a basic chunk-sorting approach and developed it into a rank-based sliding-window strategy. The input values are normalized to ranks, then distributed from stack A to stack B using a window of approximately √n ranks. Smaller ranks are rotated toward the bottom of B to form an hourglass-like layout. Finally, the maximum rank is repeatedly brought to the top of B and pushed back to A. |
+| **Complex** | Binary LSD radix sort | Assigns each value a normalized rank, then processes its bits from least significant to most significant. For each bit, elements with a 0 are pushed to stack B, while elements with a 1 are rotated in stack A. The elements in B are then pushed back to A. |
 | **Adaptive** *(default)* | Disorder-based strategy selection | Measures the initial disorder of stack A and selects a sorting strategy accordingly. |
+| **Benchmark mode** | | The optional `--bench` flag reports the input disorder, selected strategy, and operation counts to `stderr`. |
 
+<br>
+
+## Program Flow
+<br>
+<details>
+<summary>Show program flow</summary>
+
+```mermaid
+flowchart TD
+    Start(["Start"]) --> Args{"Arguments provided?"}
+    Args -->|No| ExitNoArgs(["Exit"])
+    Args -->|Yes| Parse["Parse arguments and build stack A"]
+
+    Parse --> Valid{"Input valid?"}
+    Valid -->|No| Error["Print Error"]
+    Error --> CleanupError["Free allocated memory"]
+    CleanupError --> ExitError(["Exit with error"])
+
+    Valid -->|Yes| Empty{"Stack A empty?"}
+    Empty -->|Yes| ExitEmpty(["Exit"])
+    Empty -->|No| Sort["start_sort"]
+
+    subgraph Sorting["Sorting"]
+        Sort --> Disorder["Compute disorder"]
+        Disorder --> Resolve["Resolve strategy"]
+        Resolve --> Skip{"Already sorted or fewer than 2 elements?"}
+
+        Skip -->|Yes| Done["Sorting complete"]
+        Skip -->|No| Small{"2–5 elements?"}
+
+        Small -->|Yes| Special["Use small-stack sort"]
+        Small -->|No| Selected{"Selected strategy"}
+
+        Selected -->|Simple| Simple["Selection-sort adaptation"]
+        Selected -->|Medium| Medium["Rank-based sliding-window chunk sort"]
+        Selected -->|Complex| Complex["Binary LSD radix sort"]
+
+        Special --> Done
+        Simple --> Done
+        Medium --> Done
+        Complex --> Done
+    end
+
+    Done --> Bench["Call print_bench"]
+    Bench --> Cleanup["Free stacks A and B"]
+    Cleanup --> ExitSuccess(["Exit"])
+
+    classDef decision fill:#fff3cd,stroke:#b8860b,color:#222
+    classDef process fill:#e8f1fb,stroke:#4a78a8,color:#222
+    classDef terminal fill:#e6f4ea,stroke:#4f8a5b,color:#222
+    classDef error fill:#fde8e7,stroke:#c0392b,color:#222
+
+    class Args,Valid,Empty,Skip,Small,Selected decision
+    class Parse,Disorder,Resolve,Special,Simple,Medium,Complex,Bench,Cleanup,CleanupError,Error process
+    class Start,ExitNoArgs,ExitEmpty,ExitError,ExitSuccess terminal
+```
+
+</details>
+
+<br>
 
 ## Algorithm and Data Structure
 .......
@@ -38,16 +104,6 @@
 
 ### Use of AI
 ......
-
-`push_swap` is a sorting algorithm project from the 42 curriculum. The goal is to sort a list of unique integers in ascending order on **stack A**, using an auxiliary **stack B** and a restricted set of stack operations (`sa`, `sb`, `ss`, `pa`, `pb`, `ra`, `rb`, `rr`, `rra`, `rrb`, `rrr`), while minimizing the total number of moves.
-
-This implementation supports four sorting strategies:
-- **Simple** ($O(n^2)$)
-- **Medium** ($O(n\sqrt{n})$)
-- **Complex** ($O(n \log n)$)
-- **Adaptive** *(default)*: automatically chooses between Simple, Medium, and Complex based on the initial disorder of stack A.
-
-An optional `--bench` flag outputs the computed disorder, selected strategy, complexity class, total operations, and per-operation counts to `stderr`.
 
 
 
