@@ -130,7 +130,6 @@ void	sort_adaptive(t_mode *mode);
 
 void	rotate_to_pos(t_mode *mode, size_t pos);
 size_t	find_insert_pos(t_mode *mode, int val);
-
 size_t	find_max_pos_b(t_mode *mode);
 void	rotate_b_to_pos(t_mode *mode, size_t pos);
 
