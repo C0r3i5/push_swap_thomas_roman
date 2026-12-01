@@ -118,7 +118,6 @@ Both stacks (`A` and `B`) are implemented as **circular doubly-linked lists** (`
 | `value` | `int` | Signed integer value stored in this node. |
 | `top` | `struct s_node *` | Pointer to the previous node (`head->top` points to the tail; self-referencing when single-node). |
 | `bottom` | `struct s_node *` | Pointer to the next node (`tail->bottom` points to the head; self-referencing when single-node). |
-| `position` | `size_t` | 0-based index of this node's position from the top of the stack (`0` = head). |
 | `helper` | `int` | Auxiliary integer field used during sorting and indexing operations. |
 
 <br>
@@ -163,7 +162,6 @@ classDiagram
 
 	class Node1 {
 		+top : *Node3
-		+position : 0
 		+value : 1
 		+helper : 0
 		+bottom : *Node2
@@ -171,7 +169,6 @@ classDiagram
 
 	class Node2 {
 		+top : *Node1
-		+position : 1
 		+value : 2
 		+helper : 0
 		+bottom : *Node3
@@ -179,7 +176,6 @@ classDiagram
 
 	class Node3 {
 		+top : *Node2
-		+position : 2
 		+value : 3
 		+helper : 0
 		+bottom : *Node1
