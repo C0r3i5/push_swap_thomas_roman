@@ -121,6 +121,8 @@ Both stacks (`A` and `B`) are implemented as **circular doubly-linked lists** (`
 | `position` | `size_t` | 0-based index of this node's position from the top of the stack (`0` = head). |
 | `helper` | `int` | Auxiliary integer field used during sorting and indexing operations. |
 
+<br>
+
 #### Program State Structure (`t_mode`)
 
 | Field | Type | Description |
@@ -143,7 +145,6 @@ Both stacks (`A` and `B`) are implemented as **circular doubly-linked lists** (`
 - **O(1) rotations:** `ra`/`rb` (`head = head->bottom`) and `rra`/`rrb` (`head = head->top`) only move the head pointer without traversing the list to find the tail.
 - **O(1) push, swap, and append:** `pa`/`pb`, `sa`/`sb`, and `append_unique` only relink a fixed number of pointers using `head->top` as the tail, avoiding array shifts or tail searches.
 
-<br>
 <br>
 
 <details>
@@ -214,7 +215,6 @@ classDiagram
 | `compute_disorder` | Calculates a normalized disorder metric in $[0.0, 1.0]$ by comparing all element pairs ($\frac{\text{inversions}}{\text{total\_pairs}}$) to guide algorithm selection. |
 
 <br>
-<br>
 
 ### Adaptive Strategy
 
@@ -227,7 +227,6 @@ When `--adaptive` (or no strategy flag) is used, the program computes the initia
 | `disorder >= 0.5` | **Complex** | $O(n \log n)$ |
 
 
-<br>
 <br>
 
 
@@ -260,7 +259,6 @@ To clean and recreate with one command use
 
 	make re
 
-<br>
 <br>
 
 ## Usage
@@ -343,11 +341,9 @@ cat bench.txt
 ./push_swap --simple 3 2 3
 ```
 
+<br>
 
 ## Resources
-
-
-
 
 
 ### Use of AI
