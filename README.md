@@ -8,8 +8,26 @@
 
 <br>
 
-### Job Splitt
-...........
+### Files in the project folder
+
+| File / Directory | Owner | Description |
+| :--- | :---: | :--- |
+| `push_swap.c` | **twalter** | Program entry point, error handling, and memory cleanup. |
+| `push_swap.h` | **Both** | Data structures (`t_node`, `t_mode`, `t_algo`) and function prototypes. |
+| `arguments.c` | **twalter** | CLI flag and integer argument parsing. |
+| `node_functions.c` | **twalter** | Node creation, duplicate check and disorder calculation. |
+| `stack_operations_1.c` – `stack_operations_4.c` | **twalter** | Core stack operations (`sa`, `sb`, `ss`, `ra`, `rb`, `rr`, `rra`, `rrb`, `rrr`, `pa`, `pb`). |
+| `stack_operations_utils.c` | **Both** | Helper utilities for stack manipulation and pointer updates. |
+| `sort_selector.c` | **twalter** | Adaptive strategy resolution and sort dispatching. |
+| `sort_run_simple.c` | **Both** | $O(n^2)$ sorting algorithm implementation. |
+| `sort_run_medium.c` | **rulrich** | $O(n\sqrt{n})$ sorting algorithm implementation. |
+| `sort_run_medium_utils.c` | **rulrich** | Helper functions for the medium sorting strategy. |
+| `sort_run_complex.c` | **twalter** | $O(n \log n)$ sorting algorithm implementation. |
+| `bench.c` | **twalter** | Benchmark metrics output formatting to `stderr`. |
+| `Makefile` | **twalter** | Build rules for `push_swap` and `ft_printf`. |
+| `README.md` | **Both** | Project documentation and usage guide. |
+| `ft_printf/` | **Both** | Custom `ft_printf` and `libft` libraries. |
+
 <br>
 
 ### Key Features
@@ -100,8 +118,9 @@ Both stacks (`A` and `B`) are implemented as **circular doubly-linked lists** (`
 | `value` | `int` | Signed integer value stored in this node. |
 | `top` | `struct s_node *` | Pointer to the previous node (`head->top` points to the tail; self-referencing when single-node). |
 | `bottom` | `struct s_node *` | Pointer to the next node (`tail->bottom` points to the head; self-referencing when single-node). |
-| `position` | `size_t` | 0-based index of this node's position from the top of the stack (`0` = head). |
 | `helper` | `int` | Auxiliary integer field used during sorting and indexing operations. |
+
+<br>
 
 #### Program State Structure (`t_mode`)
 
@@ -126,10 +145,9 @@ Both stacks (`A` and `B`) are implemented as **circular doubly-linked lists** (`
 - **O(1) push, swap, and append:** `pa`/`pb`, `sa`/`sb`, and `append_unique` only relink a fixed number of pointers using `head->top` as the tail, avoiding array shifts or tail searches.
 
 <br>
-<br>
 
 <details>
-    <summary>Details: Circular double-linked list (Diagram 1)</summary>
+    <summary>Details: Circular double-linked list</summary>
 
 ```mermaid
 classDiagram
@@ -144,7 +162,6 @@ classDiagram
 
 	class Node1 {
 		+top : *Node3
-		+position : 0
 		+value : 1
 		+helper : 0
 		+bottom : *Node2
@@ -152,7 +169,6 @@ classDiagram
 
 	class Node2 {
 		+top : *Node1
-		+position : 1
 		+value : 2
 		+helper : 0
 		+bottom : *Node3
@@ -160,7 +176,6 @@ classDiagram
 
 	class Node3 {
 		+top : *Node2
-		+position : 2
 		+value : 3
 		+helper : 0
 		+bottom : *Node1
@@ -193,10 +208,8 @@ classDiagram
 | `new_node` | Allocates a standalone self-referencing node (`top = node`, `bottom = node`, `position = 0`). |
 | `find_dub` | Traverses the circular ring to detect duplicate values before insertion. |
 | `append_unique` | Validates uniqueness via `find_dub` ($O(n)$), links a new node at the tail (`head_a->top`) in $O(1)$, assigns its `position`, and increments `size_a`. |
-| `heal_node_list` | Re-indexes all `position` fields (`0` to `size - 1`) and synchronizes the stack `size` counter after structural stack modifications. |
 | `compute_disorder` | Calculates a normalized disorder metric in $[0.0, 1.0]$ by comparing all element pairs ($\frac{\text{inversions}}{\text{total\_pairs}}$) to guide algorithm selection. |
 
-<br>
 <br>
 
 ### Adaptive Strategy
@@ -210,7 +223,6 @@ When `--adaptive` (or no strategy flag) is used, the program computes the initia
 | `disorder >= 0.5` | **Complex** | $O(n \log n)$ |
 
 
-<br>
 <br>
 
 
@@ -243,7 +255,6 @@ To clean and recreate with one command use
 
 	make re
 
-<br>
 <br>
 
 ## Usage
@@ -326,23 +337,31 @@ cat bench.txt
 ./push_swap --simple 3 2 3
 ```
 
+<br>
 
 ## Resources
 
+
 ### Use of AI
-All code and architectural decisions were written by us. AI (Google Gemini) was used strictly in an advisory, read-only role, never to generate the complete solution, and every suggestion was critically reviewed, tested, and discussed between us so that we fully understand and take responsibility for every line of code.
+All code and architectural decisions were written and made by us. AI (**Google Gemini** and **DuckAI**) was used strictly in an advisory, read-only role, never to generate the complete solution, and every suggestion was critically reviewed, tested, and discussed between us so that we fully understand and take responsibility for every line of code.
 
 Specifically, AI assisted with:
 - Explaining C concepts and answering questions that remained unclear after discussing them with peers
 - Suggesting ideas for unit tests and edge-case testing
-- Translating and proofreading documentation (Doxygen comments and README) from German into English
-- Assisting with the Mermaid diagrams in README.md
+- Translating and proofreading documentation (Doxygen comments and `README.md`)
+- Assisting with the Mermaid diagrams in `README.md`
+
+
+<br>
 
 ### Used Resources:
-- Peers :)
+- Peers
 - Stackoverflow
+- [FT_PS_Tester](https://github.com/italoalmeida0/ft_ps_tester)
 - [Gemini](https://gemini.google.com/app)
 - [DUCK AI](https://duck.ai/)
+
+<br>
 
 ### Files in the project folder
 
@@ -351,7 +370,7 @@ Specifically, AI assisted with:
 | `push_swap.c` | Program entry point, error handling, and memory cleanup. |
 | `push_swap.h` | Data structures (`t_node`, `t_mode`, `t_algo`) and function prototypes. |
 | `arguments.c` | CLI flag and integer argument parsing. |
-| `node_functions.c` | Node creation, duplicate check, disorder calculation, and list healing. |
+| `node_functions.c` | Node creation, duplicate check, and disorder calculation. |
 | `stack_operations_1.c` – `stack_operations_4.c` | Core stack operations (`sa`, `sb`, `ss`, `ra`, `rb`, `rr`, `rra`, `rrb`, `rrr`, `pa`, `pb`). |
 | `stack_operations_utils.c` | Helper utilities for stack manipulation and pointer updates. |
 | `sort_selector.c` | Adaptive strategy resolution and sort dispatching. |

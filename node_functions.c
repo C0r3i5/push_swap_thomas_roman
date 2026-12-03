@@ -6,7 +6,7 @@
 /*   By: twalter <twalter@student.42heilbronn.de>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/20 13:23:14 by twalter           #+#    #+#             */
-/*   Updated: 2026/12/01 17:54:55 by twalter          ###   ########.fr       */
+/*   Updated: 2026/12/03 08:20:46 by twalter          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,7 +25,6 @@ t_node	*new_node(int value)
 	node->value = value;
 	node->bottom = node;
 	node->top = node;
-	node->position = 0;
 	return (node);
 }
 
@@ -70,7 +69,6 @@ int	append_unique(t_node **lst_a, t_node *node, t_mode *mode)
 		mode->head_a = node;
 		node->bottom = node;
 		node->top = node;
-		node->position = 0;
 		*lst_a = node;
 		mode->size_a = 1;
 		return (0);
@@ -83,7 +81,6 @@ int	append_unique(t_node **lst_a, t_node *node, t_mode *mode)
 	node_start->top = node;
 	node->top = node_current_last;
 	node->bottom = node_start;
-	node->position = mode->size_a;
 	mode->size_a += 1;
 	return (0);
 }
@@ -117,29 +114,4 @@ double	compute_disorder(t_mode mode)
 		node_current_1 = node_current_1->bottom;
 	}
 	return ((double)mistakes / total_pairs);
-}
-
-/// @brief Recalculate node positions and update the stack size
-/// @param head Pointer to the head node of the circular list
-/// @param size Pointer to the stack size counter to update
-void	heal_node_list(t_node **head, size_t *size)
-{
-	t_node	*node_current;
-	t_node	*node_head;
-	size_t	idx;
-
-	idx = 0;
-	if (*head == NULL)
-		return ;
-	node_head = *head;
-	node_head->position = idx;
-	idx++;
-	node_current = node_head->bottom;
-	while (node_current != node_head)
-	{
-		node_current->position = idx;
-		node_current = node_current->bottom;
-		idx++;
-	}
-	*size = idx;
 }

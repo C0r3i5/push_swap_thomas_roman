@@ -36,25 +36,35 @@ static int	get_range(size_t size)
 }
 
 /**
- * @brief Compares two int values for use with qsort.
+ * @brief Sorts an array of integers in ascending order in place.
  *
- * qsort passes pointers to two array elements. The function reads the
- * integers behind them and returns a negative value if the first comes
- * before the second, zero if they are equal, and a positive value if the
- * first comes after the second. This sorts the array in ascending order.
+ * Uses the insertion sort algorithm to iterate through the array from index 1
+ * to size - 1. Each element (key) is compared against preceding elements,
+ * shifting larger values one position to the right until the correct sorted
+ * position is found.
  *
- * @param a Pointer to the first int value.
- * @param b Pointer to the second int value.
- * @return int 1 if a > b, -1 if a < b, 0 if a == b.
+ * @param vals Pointer to the integer array to sort.
+ * @param size Number of elements in the array.
  */
-static int	cmp_int(const void *a, const void *b)
+static void	ft_sort_int_array(int *vals, int size)
 {
-	int	x;
-	int	y;
+	int	i;
+	int	j;
+	int	key;
 
-	x = *(const int *)a;
-	y = *(const int *)b;
-	return ((x > y) - (x < y));
+	i = 1;
+	while (i < size)
+	{
+		key = vals[i];
+		j = i - 1;
+		while (j >= 0 && vals[j] > key)
+		{
+			vals[j + 1] = vals[j];
+			j--;
+		}
+		vals[j + 1] = key;
+		i++;
+	}
 }
 
 /**
@@ -108,7 +118,7 @@ static void	normalize_stack(t_node *stack, int size)
 	if (!vals)
 		return ;
 	fill_values(stack, vals, size);
-	qsort(vals, size, sizeof(int), cmp_int);
+	ft_sort_int_array(vals, size);
 	cur = stack;
 	i = 0;
 	while (i < size && cur)

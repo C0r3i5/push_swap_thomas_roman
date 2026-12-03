@@ -6,7 +6,7 @@
 /*   By: twalter <twalter@student.42heilbronn.de>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 13:29:16 by twalter           #+#    #+#             */
-/*   Updated: 2026/12/01 10:55:42 by twalter          ###   ########.fr       */
+/*   Updated: 2026/12/01 12:40:51 by twalter          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,10 +40,8 @@ typedef struct s_node
 	struct s_node	*top;
 	/** Pointer to the node below this one in the stack. */
 	struct s_node	*bottom;
-	/** Index of this node's position within its stack. */
-	size_t			position;
+	/** Helper variable of this node's  within its stack. */
 	int				helper;
-
 }					t_node;
 
 /**
