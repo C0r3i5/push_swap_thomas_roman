@@ -6,7 +6,7 @@
 /*   By: twalter <twalter@student.42heilbronn.de>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/20 22:52:41 by twalter           #+#    #+#             */
-/*   Updated: 2026/12/01 10:40:13 by twalter          ###   ########.fr       */
+/*   Updated: 2026/12/01 17:55:30 by twalter          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,7 @@
 
 /// @brief Count the length (digits) of a int value in binary format.
 /// Example: 5 -> 101 -> 3 digits
-/// @param value Integer 
+/// @param value Integer
 static size_t	count_digits_bin(int value)
 {
 	size_t	count;
@@ -102,7 +102,7 @@ static void	calculate_rank(t_mode *mode)
 /// Assigns normalized zero-based ranks to all elements and interates through
 /// each bit position from the least significant bit to the most one.
 /// Elements with 0 at the current bit position are pushed to stack b, while
-/// Elements with 1 are rotated in stack a, before everzthing pushed back in 
+/// Elements with 1 are rotated in stack a, before everzthing pushed back in
 /// stack a.
 /// O(n log n) for the radix sort
 /// @param mode Program configuration and operation counters

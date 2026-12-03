@@ -6,7 +6,7 @@
 /*   By: twalter <twalter@student.42heilbronn.de>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/20 13:23:14 by twalter           #+#    #+#             */
-/*   Updated: 2026/12/01 10:39:44 by twalter          ###   ########.fr       */
+/*   Updated: 2026/12/01 17:54:55 by twalter          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -91,7 +91,7 @@ int	append_unique(t_node **lst_a, t_node *node, t_mode *mode)
 /// @brief Calculate a number between 0 and 1 that tells how far your initial
 /// stack a is from being sorted.
 /// @param mode Program configuration and operation counters
-/// @return If the numbers are already in the right order, the disorder is 0. 
+/// @return If the numbers are already in the right order, the disorder is 0.
 /// If they are in the worst possible order, the disorder is 1.
 double	compute_disorder(t_mode mode)
 {
