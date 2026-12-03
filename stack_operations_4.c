@@ -6,7 +6,7 @@
 /*   By: twalter <twalter@student.42heilbronn.de>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/20 16:12:12 by twalter           #+#    #+#             */
-/*   Updated: 2026/12/01 12:43:13 by twalter          ###   ########.fr       */
+/*   Updated: 2026/12/03 08:20:41 by twalter          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,7 +70,7 @@ static void	add_headnode(t_node **head, size_t *size, t_node *new_node)
 	*size += 1;
 }
 
-/// @brief (push a): Take the first element at the top of b and put 
+/// @brief (push a): Take the first element at the top of b and put
 /// it at the top of a. Do nothing if b is empty.
 /// @param mode Program configuration and operation counters
 void	pa(t_mode *mode)
@@ -85,7 +85,7 @@ void	pa(t_mode *mode)
 	ft_printf("pa\n");
 }
 
-/// @brief (push b): Take the first element at the top of a and put 
+/// @brief (push b): Take the first element at the top of a and put
 /// it at the top of b. Do nothing if a is empty.
 /// @param mode Program configuration and operation counters
 void	pb(t_mode *mode)

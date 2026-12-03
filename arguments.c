@@ -6,7 +6,7 @@
 /*   By: twalter <twalter@student.42heilbronn.de>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/20 13:19:35 by twalter           #+#    #+#             */
-/*   Updated: 2026/12/01 10:52:11 by twalter          ###   ########.fr       */
+/*   Updated: 2026/12/01 17:54:11 by twalter          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,7 +61,7 @@ static t_node	*atoi_strict_node(char *arg)
 	return (new_node((int)(num_value * sign)));
 }
 
-/// @brief Parse a string, split it, and call atoi_strict_node and 
+/// @brief Parse a string, split it, and call atoi_strict_node and
 /// append_unique
 /// @param arg A string argument
 /// @param lst_a List A with the current values
@@ -126,7 +126,7 @@ static int	is_flag(char *arg, t_mode *mode)
 }
 
 /// @brief Start the check of every argument for flag or int number
-/// @param argc Number of passed arguments 
+/// @param argc Number of passed arguments
 /// @param argv List of the arguments
 /// @param mode Program configuration and operation counters
 /// @param lst_a List with the received numbers

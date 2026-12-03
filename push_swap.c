@@ -58,4 +58,5 @@ int	main(int argc, char *argv[])
 	print_bench(mode);
 	free_stack(&mode.head_a, &mode.size_a);
 	free_stack(&mode.head_b, &mode.size_b);
+	return (0);
 }
